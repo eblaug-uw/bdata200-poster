@@ -1,0 +1,31 @@
+team,league,financial_season,valuation_year,revenue,operating_income,franchise_value,valuation_change_pct
+Golden State Warriors,NBA,2024-25,2025,880,409,11000,25
+Los Angeles Lakers,NBA,2024-25,2025,551,170,10000,41
+New York Knicks,NBA,2024-25,2025,532,98,9750,30
+Los Angeles Clippers,NBA,2024-25,2025,569,154,7500,36
+Boston Celtics,NBA,2024-25,2025,458,116,6700,12
+Chicago Bulls,NBA,2024-25,2025,434,160,6000,20
+Houston Rockets,NBA,2024-25,2025,467,191,5900,20
+Miami Heat,NBA,2024-25,2025,417,110,5700,34
+Brooklyn Nets,NBA,2024-25,2025,402,50,5600,17
+Philadelphia 76ers,NBA,2024-25,2025,472,203,5450,18
+Phoenix Suns,NBA,2024-25,2025,455,-33,5425,26
+Toronto Raptors,NBA,2024-25,2025,380,136,5400,23
+Dallas Mavericks,NBA,2024-25,2025,407,87,5100,9
+Atlanta Hawks,NBA,2024-25,2025,477,203,5000,32
+Cleveland Cavaliers,NBA,2024-25,2025,440,127,4800,22
+Washington Wizards,NBA,2024-25,2025,389,135,4700,15
+Denver Nuggets,NBA,2024-25,2025,364,67,4600,18
+Sacramento Kings,NBA,2024-25,2025,354,76,4450,20
+San Antonio Spurs,NBA,2024-25,2025,401,151,4400,14
+Oklahoma City Thunder,NBA,2024-25,2025,357,114,4350,19
+Milwaukee Bucks,NBA,2024-25,2025,355,26,4300,8
+Portland Trail Blazers,NBA,2024-25,2025,361,111,4250,21
+Indiana Pacers,NBA,2024-25,2025,342,89,4200,17
+Utah Jazz,NBA,2024-25,2025,340,103,4100,15
+Orlando Magic,NBA,2024-25,2025,318,94,3900,22
+Charlotte Hornets,NBA,2024-25,2025,328,82,3800,15
+Detroit Pistons,NBA,2024-25,2025,321,106,3650,7
+Minnesota Timberwolves,NBA,2024-25,2025,320,-41,3600,16
+New Orleans Pelicans,NBA,2024-25,2025,302,78,3550,16
+Memphis Grizzlies,NBA,2024-25,2025,306,28,3500,17

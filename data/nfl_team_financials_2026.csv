@@ -1,0 +1,33 @@
+team,league,financial_season,valuation_year,revenue,operating_income,franchise_value,valuation_change_pct
+Dallas Cowboys,NFL,2025,2026,1278,677,17000,31
+Los Angeles Rams,NFL,2025,2026,898,335,13500,29
+New York Giants,NFL,2025,2026,769,181,12000,19
+New England Patriots,NFL,2025,2026,784,186,10600,18
+San Francisco 49ers,NFL,2025,2026,752,126,10500,22
+Miami Dolphins,NFL,2025,2026,810,198,10400,39
+New York Jets,NFL,2025,2026,716,216,10350,28
+Las Vegas Raiders,NFL,2025,2026,887,191,10300,34
+Philadelphia Eagles,NFL,2025,2026,713,154,10250,23
+Atlanta Falcons,NFL,2025,2026,805,240,10100,59
+Washington Commanders,NFL,2025,2026,694,121,9800,29
+Chicago Bears,NFL,2025,2026,656,73,9700,18
+Houston Texans,NFL,2025,2026,722,160,9650,30
+Seattle Seahawks,NFL,2025,2026,659,131,9600,43
+Denver Broncos,NFL,2025,2026,695,97,9400,38
+Tampa Bay Buccaneers,NFL,2025,2026,657,95,9100,38
+Cleveland Browns,NFL,2025,2026,720,110,9000,41
+Kansas City Chiefs,NFL,2025,2026,644,51,8800,42
+Pittsburgh Steelers,NFL,2025,2026,653,74,8700,34
+Green Bay Packers,NFL,2025,2026,753,73,8600,29
+Tennessee Titans,NFL,2025,2026,607,85,8500,35
+Los Angeles Chargers,NFL,2025,2026,623,57,8300,38
+Minnesota Vikings,NFL,2025,2026,640,25,8250,32
+Baltimore Ravens,NFL,2025,2026,656,77,8200,34
+Buffalo Bills,NFL,2025,2026,617,58,8150,37
+Carolina Panthers,NFL,2025,2026,646,88,8100,42
+Indianapolis Colts,NFL,2025,2026,626,81,8080,37
+Arizona Cardinals,NFL,2025,2026,600,119,8060,47
+Jacksonville Jaguars,NFL,2025,2026,591,31,8050,44
+Detroit Lions,NFL,2025,2026,617,53,8040,49
+New Orleans Saints,NFL,2025,2026,642,165,8020,51
+Cincinnati Bengals,NFL,2025,2026,613,71,8000,52
