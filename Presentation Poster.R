@@ -11,7 +11,7 @@ data_dir    <- "data"
 data_repo   <- "eblaug-uw/bdata200-poster"
 data_branch <- "master"
 
-read_data <- function(file, ...) {
+read_data <- function(file, ...) {q
   local_path <- file.path(data_dir, file)
   if (file.exists(local_path)) return(read_csv(local_path, ...))
   
@@ -94,10 +94,10 @@ nfl_player_seasons <- nfl_contracts %>%
   unnest(season_history) %>%                               # one row per player-season
   filter(year != "Total") %>%
   mutate(year = as.numeric(year)) %>%
-  filter(base_salary > 0, cap_number > 0) %>%              # drop void years
+  filter(cash_paid > 0) %>%              # drop void years
   distinct(otc_id, year, team, .keep_all = TRUE) %>%       # repeated contract rows
   group_by(otc_id, year) %>%
-  summarise(salary = sum(base_salary), .groups = "drop") %>%   # traded players, $M
+  summarise(salary = sum(cash_paid), .groups = "drop") %>%   # traded players, $M
   left_join(nfl_draft, by = "otc_id") %>%
   group_by(otc_id) %>%
   mutate(season_number = year - coalesce(draft_year, min(year)) + 1) %>%
