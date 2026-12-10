@@ -6,6 +6,20 @@ pacman::p_load(tidyverse, scales, nflreadr, ggrepel)
 growth_range <- c(2002, 2025)   # head-to-head
 salary_range <- c(2014, 2024)   # salary charts: years both leagues cover
 
+# data: read locally if present, otherwise download from the GitHub repo
+data_dir    <- "data"
+data_repo   <- "eblaug-uw/bdata200-poster"
+data_branch <- "master"
+
+read_data <- function(file, ...) {
+  local_path <- file.path(data_dir, file)
+  if (file.exists(local_path)) return(read_csv(local_path, ...))
+  
+  message("Not found locally; downloading ", file, " from GitHub")
+  read_csv(paste0("https://raw.githubusercontent.com/", data_repo, "/",
+                  data_branch, "/", data_dir, "/", file), ...)
+}
+
 # palette
 league_cols  <- c(NBA = "#1D428A", NFL = "#D50A0A")
 league_steps <- list(
@@ -37,21 +51,21 @@ wrap_subtitle <- function(x, width = 65) str_wrap(x, width)
 
 # ---- 2. Data ----
 # 2a. League-level (Forbes via Statista)
-nfl_total_revenue <- read_csv("Data/nfl_total_revenue.csv") %>%
+nfl_total_revenue <- read_data("nfl_total_revenue.csv") %>%
   rename(year = ...1, value = "League revenue in billion U.S. dollars") %>%
   mutate(year = as.numeric(substr(year, 1, 4)), league = "NFL")
 
-nba_total_revenue <- read_csv("Data/nba_total_revenue.csv") %>%
+nba_total_revenue <- read_data("nba_total_revenue.csv") %>%
   rename(season = ...1, value = "League revenue in billion U.S. dollars") %>%
   mutate(year = as.numeric(substr(season, 1, 4)) + 1,     # NBA season -> ending year
          league = "NBA") %>%
   select(-season)
 
-nfl_franchise_value <- read_csv("Data/nfl_franchise_value.csv") %>%
+nfl_franchise_value <- read_data("nfl_franchise_value.csv") %>%
   rename(year = ...1, value = "Franchise value in million U.S. dollars") %>%
   mutate(value = value / 1000, league = "NFL")             # millions -> billions
 
-nba_franchise_value <- read_csv("Data/nba_franchise_value.csv") %>%
+nba_franchise_value <- read_data("nba_franchise_value.csv") %>%
   rename(year = ...1, value = "Franchise value in billion U.S. dollars") %>%
   mutate(league = "NBA")
 
@@ -94,7 +108,7 @@ count(nfl_player_seasons, year)
 summary(nfl_player_seasons$season_number)
 
 # 2c. NBA player salaries (Spotrac/RealGM via gabriel1200/site_Data)
-nba_salaries <- read_csv("Data/nba_salaries_master.csv")
+nba_salaries <- read_data("nba_salaries_master.csv")
 
 nba_player_seasons <- nba_salaries %>%
   group_by(nba_id, player, year) %>%
@@ -141,15 +155,15 @@ media_deals <- tribble(
 media_deals %>% group_by(league, deal) %>% summarise(total = sum(annual_value))
 
 # 2f. Regular-season viewership (Nielsen via Sportcal/Statista), averaged by media deal
-nfl_viewers <- read_csv("Data/nfl_viewership.csv", n_max = 18) %>%   # skip notes at the bottom
+nfl_viewers <- read_data("nfl_viewership.csv", n_max = 18) %>%   # skip notes at the bottom
   rename(year = 1, viewers = 2) %>%
   mutate(league = "NFL",
          deal   = case_when(between(year, 2014, 2022) ~ "Old",
                             year >= 2023              ~ "New"))
 
-nba_viewers <- read_csv("Data/nba_viewership.csv", n_max = 7) %>%
+nba_viewers <- read_data("nba_viewership.csv", n_max = 7) %>%
   rename(season = 1, viewers = 2) %>%
-  mutate(year   = as.numeric(substr(season, 1, 4)) + 1,              # ending year
+  mutate(year   = as.numeric(substr(season, 1, 4)) + 1,          # ending year
          league = "NBA",
          deal   = case_when(between(year, 2017, 2025) ~ "Old",
                             year >= 2026              ~ "New")) %>%
@@ -168,10 +182,10 @@ viewers_by_deal
 
 # 2g. Team operating costs (Forbes)
 team_financials <- bind_rows(
-  read_csv("Data/nba_team_financials_2025.csv",
-           col_types = cols(financial_season = col_character())),
-  read_csv("Data/nfl_team_financials_2026.csv",
-           col_types = cols(financial_season = col_character()))
+  read_data("nba_team_financials_2025.csv",
+            col_types = cols(financial_season = col_character())),
+  read_data("nfl_team_financials_2026.csv",
+            col_types = cols(financial_season = col_character()))
 ) %>%
   mutate(operating_costs = revenue - operating_income,         # $M
          cost_share      = operating_costs / revenue)          # share of revenue spent
