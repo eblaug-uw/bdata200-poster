@@ -332,7 +332,7 @@ fig_nfl_costs <- plot_costs("NFL")
 
 # Salaries by career stage: boxplots
 salary_limit <- max(player_salaries$salary)              
-pay_measure  <- c(NBA = "salary", NFL = "cash pay")   
+pay_measure  <- c(NBA = "pay", NFL = "pay")   
 
 plot_salary <- function(lg) {
   other <- setdiff(names(league_cols), lg)             
