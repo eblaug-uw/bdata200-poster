@@ -11,7 +11,7 @@ data_dir    <- "data"
 data_repo   <- "eblaug-uw/bdata200-poster"
 data_branch <- "master"
 
-read_data <- function(file, ...) {q
+read_data <- function(file, ...) {
   local_path <- file.path(data_dir, file)
   if (file.exists(local_path)) return(read_csv(local_path, ...))
   
@@ -82,22 +82,22 @@ league_growth <- bind_rows(
   ungroup() %>%
   mutate(metric = factor(metric, levels = c("Total League Revenue", "Average Franchise Value")))
 
-# 2b. NFL player base salaries (Over The Cap via nflreadr)
+# 2b. NFL player cash pay (Over The Cap via nflreadr)
 nfl_contracts <- load_contracts()
 
 nfl_draft <- nfl_contracts %>%
   group_by(otc_id) %>%
-  summarise(draft_year = first(na.omit(draft_year)))      # NA if undrafted
+  summarise(draft_year = first(na.omit(draft_year)))      
 
 nfl_player_seasons <- nfl_contracts %>%
   select(otc_id, season_history) %>%
-  unnest(season_history) %>%                               # one row per player-season
+  unnest(season_history) %>%                              
   filter(year != "Total") %>%
   mutate(year = as.numeric(year)) %>%
-  filter(cash_paid > 0) %>%              # drop void years
-  distinct(otc_id, year, team, .keep_all = TRUE) %>%       # repeated contract rows
+  filter(cash_paid > 0) %>%             
+  distinct(otc_id, year, team, .keep_all = TRUE) %>%     
   group_by(otc_id, year) %>%
-  summarise(salary = sum(cash_paid), .groups = "drop") %>%   # traded players, $M
+  summarise(salary = sum(cash_paid), .groups = "drop") %>%   
   left_join(nfl_draft, by = "otc_id") %>%
   group_by(otc_id) %>%
   mutate(season_number = year - coalesce(draft_year, min(year)) + 1) %>%
@@ -112,9 +112,9 @@ nba_salaries <- read_data("nba_salaries_master.csv")
 
 nba_player_seasons <- nba_salaries %>%
   group_by(nba_id, player, year) %>%
-  summarise(salary = sum(salary) / 1e6, .groups = "drop") %>%   # one row per player-season, $M
-  group_by(id = coalesce(as.character(nba_id), player)) %>%     # name when ID is missing
-  mutate(season_number = year - min(year) + 1) %>%              # 1 = first paid season
+  summarise(salary = sum(salary) / 1e6, .groups = "drop") %>%   
+  group_by(id = coalesce(as.character(nba_id), player)) %>%    
+  mutate(season_number = year - min(year) + 1) %>%      
   ungroup() %>%
   filter(between(year, salary_range[1], salary_range[2]))
 
@@ -125,10 +125,11 @@ player_salaries <- bind_rows(
   nba_player_seasons %>% select(year, salary, season_number) %>% mutate(league = "NBA"),
   nfl_player_seasons %>% select(year, salary, season_number) %>% mutate(league = "NFL")
 ) %>%
-  mutate(career_stage = cut(season_number,
-                            breaks = c(0, 1, 4, 7, 10, Inf),
-                            labels = c("Rookie (Year 1)", "2-4 Years", "5-7 Years",
-                                       "8-10 Years", "11+ Years")))
+  mutate(career_stage = cut(
+    season_number,
+    breaks = c(0, 1, 4, 7, 10, Inf),
+    labels = c("Rookie (Year 1)", "2-4 Years", "5-7 Years",
+               "8-10 Years", "11+ Years")))
 
 count(player_salaries, league, career_stage)
 
@@ -136,7 +137,7 @@ count(player_salaries, league, career_stage)
 media_deals <- tribble(
   ~league, ~deal, ~partner, ~annual_value,
   "NBA", "Old", "Disney", 1.40,
-  "NBA", "Old", "TNT",    1.40,   # still needs a source
+  "NBA", "Old", "TNT",    1.40,
   "NBA", "New", "Disney", 2.60,
   "NBA", "New", "NBC",    2.50,
   "NBA", "New", "Amazon", 1.80,
@@ -155,47 +156,45 @@ media_deals <- tribble(
 media_deals %>% group_by(league, deal) %>% summarise(total = sum(annual_value))
 
 # 2f. Regular-season viewership (Nielsen via Sportcal/Statista), averaged by media deal
-nfl_viewers <- read_data("nfl_viewership.csv", n_max = 18) %>%   # skip notes at the bottom
+nfl_viewers <- read_data("nfl_viewership.csv", n_max = 18) %>%  
   rename(year = 1, viewers = 2) %>%
   mutate(league = "NFL",
-         deal   = case_when(between(year, 2014, 2022) ~ "Old",
-                            year >= 2023              ~ "New"))
+         deal   = case_when(between(year, 2014, 2022) ~ "Old",year >= 2023 ~ "New"))
 
 nba_viewers <- read_data("nba_viewership.csv", n_max = 7) %>%
   rename(season = 1, viewers = 2) %>%
-  mutate(year   = as.numeric(substr(season, 1, 4)) + 1,          # ending year
-         league = "NBA",
-         deal   = case_when(between(year, 2017, 2025) ~ "Old",
-                            year >= 2026              ~ "New")) %>%
+  mutate(year   = as.numeric(substr(season, 1, 4)) + 1,         
+   league = "NBA",
+   deal   = case_when(between(year, 2017, 2025) ~ "Old", year >= 2026 ~ "New")) %>%
   select(-season)
 
 viewers_by_deal <- bind_rows(nfl_viewers, nba_viewers) %>%
   filter(!is.na(deal)) %>%
   group_by(league, deal) %>%
   summarise(avg_viewers = mean(viewers),
-            seasons     = n(),
-            first_year  = min(year),
-            last_year   = max(year),
-            .groups = "drop")
+    seasons     = n(),
+    first_year  = min(year),
+    last_year   = max(year),
+    .groups = "drop")
 
 viewers_by_deal
 
 # 2g. Team operating costs (Forbes)
 team_financials <- bind_rows(
   read_data("nba_team_financials_2025.csv",
-            col_types = cols(financial_season = col_character())),
+    col_types = cols(financial_season = col_character())),
   read_data("nfl_team_financials_2026.csv",
-            col_types = cols(financial_season = col_character()))
-) %>%
-  mutate(operating_costs = revenue - operating_income,         # $M
-         cost_share      = operating_costs / revenue)          # share of revenue spent
+    col_types = cols(financial_season = col_character()))
+  ) %>%
+  mutate(operating_costs = revenue - operating_income,   
+    cost_share= operating_costs / revenue)          
 
 team_financials %>%
   group_by(league) %>%
   summarise(teams          = n(),
-            avg_revenue    = mean(revenue),
-            avg_costs      = mean(operating_costs),
-            avg_cost_share = mean(cost_share))
+    avg_revenue    = mean(revenue),
+    avg_costs      = mean(operating_costs),
+    avg_cost_share = mean(cost_share))
 
 # 2h. Growth from old to new deal: media money vs viewers
 deal_growth <- bind_rows(
@@ -224,9 +223,9 @@ plot_media_slope <- function(lg, deal_years) {
     mutate(partner_total = sum(annual_value)) %>%
     ungroup() %>%
     mutate(partner = fct_reorder(partner, partner_total, .desc = TRUE), # biggest = darkest
-           label   = if_else(annual_value == 0, as.character(partner),
-                             paste0(partner, "  ",
-                                    label_dollar(accuracy = 0.01, suffix = "B")(annual_value))))
+   label   = if_else(annual_value == 0, as.character(partner),
+    paste0(partner, "  ",
+    label_dollar(accuracy = 0.01, suffix = "B")(annual_value))))
   
   line_shades <- colorRampPalette(league_steps[[lg]][1:4])(n_distinct(d$partner))
   totals      <- d %>% group_by(deal) %>% summarise(total = sum(annual_value))
@@ -236,17 +235,17 @@ plot_media_slope <- function(lg, deal_years) {
     geom_line(linewidth = 1.5) +
     geom_point(size = 3.5) +
     geom_text_repel(data = filter(d, deal == "Old"), aes(label = label),
-                    color = neutral_cols[["text"]], nudge_x = -0.12, hjust = 1,
-                    direction = "y", segment.color = NA, size = 4) +
+      color = neutral_cols[["text"]], nudge_x = -0.12, hjust = 1,
+      direction = "y", segment.color = NA, size = 4) +
     geom_text_repel(data = filter(d, deal == "New"), aes(label = label),
-                    color = neutral_cols[["text"]], nudge_x = 0.12, hjust = 0,
-                    direction = "y", segment.color = NA, size = 4) +
+      color = neutral_cols[["text"]], nudge_x = 0.12, hjust = 0,
+      direction = "y", segment.color = NA, size = 4) +
     scale_color_manual(values = line_shades) +
     scale_x_discrete(labels = deal_years, expand = expansion(add = 0.9)) +
     scale_y_continuous(labels = fmt) +
     labs(
-      title    = wrap_title(paste0(lg, " TV partners now pay ", fmt(totals$total[2]),
-                                   " a year, up from ", fmt(totals$total[1]))),
+      title = wrap_title(paste0(lg, " TV partners now pay ",fmt(totals$total[2]),
+        " a year, up from ", fmt(totals$total[1]))),
       subtitle = "Average per year, by partner",
       x = NULL, y = NULL
     ) +
@@ -255,12 +254,12 @@ plot_media_slope <- function(lg, deal_years) {
 }
 
 fig_nba_media <- plot_media_slope(
-  "NBA", deal_years = c(Old = "Old deal\n2016-17 to 2024-25", New = "New deal\n2025-26 to 2035-36"))
+  "NBA", deal_years = c(Old = "Old deal\n2016–17 to 2024–25", New = "New deal\n2025–26 to 2035–36"))
 fig_nfl_media <- plot_media_slope(
-  "NFL", deal_years = c(Old = "Old deals\n2014-2022", New = "New deals\n2023-2033"))
+  "NFL", deal_years = c(Old = "Old deals\n2014–2022", New = "New deals\n2023–2033"))
 
 # Money vs viewers: arrow chart
-growth_limit <- max(deal_growth$pct_change) * 1.2          # same x-axis for both leagues
+growth_limit <- max(deal_growth$pct_change) * 1.2        
 
 plot_growth <- function(lg) {
   d <- deal_growth %>%
@@ -272,9 +271,9 @@ plot_growth <- function(lg) {
   
   ggplot(d, aes(y = metric, color = metric)) +
     geom_segment(aes(x = 0, xend = pct_change, yend = metric), linewidth = 2.5,
-                 arrow = arrow(length = unit(0.4, "cm"), type = "closed")) +
+      arrow = arrow(length = unit(0.4, "cm"), type = "closed")) +
     geom_text(aes(x = pct_change, label = paste0("+", round(pct_change), "%")),
-              hjust = -0.4, fontface = "bold", size = 5) +
+      hjust = -0.4, fontface = "bold", size = 5) +
     scale_color_manual(values = c("Media money per year" = league_steps[[lg]][1],
                                   "Viewers per game"     = league_steps[[lg]][3])) +
     scale_x_continuous(limits = c(0, growth_limit), labels = function(x) paste0(x, "%")) +
@@ -293,12 +292,12 @@ fig_nba_growth <- plot_growth("NBA")
 fig_nfl_growth <- plot_growth("NFL")
 
 # Operating costs: scatter
-cost_limits <- c(0, max(team_financials$revenue) * 1.05)   # same axes for both leagues
+cost_limits <- c(0, max(team_financials$revenue) * 1.05)  
 
 plot_costs <- function(lg) {
   d <- team_financials %>%
     filter(league == lg) %>%
-    mutate(label = if_else(rank(-revenue) <= 3 | operating_income < 0, team, ""))  # top 3 + money-losers
+    mutate(label = if_else(rank(-revenue) <= 3 | operating_income < 0, team, ""))  
   avg_share <- mean(d$cost_share)
   
   ggplot(d, aes(x = revenue, y = operating_costs)) +
@@ -308,19 +307,20 @@ plot_costs <- function(lg) {
              color = neutral_cols[["other"]], size = 3.5) +
     geom_point(aes(color = franchise_value / 1000), size = 3.5, alpha = 0.9) +
     geom_text_repel(aes(label = label), size = 3.5, color = neutral_cols[["text"]],
-                    box.padding = 0.6, point.padding = 0.3, min.segment.length = 0,
-                    segment.color = neutral_cols[["other"]], max.overlaps = Inf) +
+      box.padding = 0.8, point.padding = 0.5, force = 3, seed = 42,
+      min.segment.length = 0,
+      segment.color = neutral_cols[["other"]], max.overlaps = Inf) +
     scale_x_continuous(labels = label_dollar(suffix = "M"), limits = cost_limits) +
     scale_y_continuous(labels = label_dollar(suffix = "M"), limits = cost_limits) +
     scale_color_gradient(low = league_steps[[lg]][4], high = league_steps[[lg]][1],
-                         breaks = breaks_pretty(n = 3),
-                         labels = label_dollar(accuracy = 1, suffix = "B"),
-                         name = "Franchise value",
-                         guide = guide_colorbar(barwidth = unit(5, "cm"))) +
+       breaks = breaks_pretty(n = 3),
+       labels = label_dollar(accuracy = 1, suffix = "B"),
+       name = "Franchise value",
+       guide = guide_colorbar(barwidth = unit(5, "cm"))) +
     coord_equal() +
     labs(
-      title    = wrap_title(paste0(lg, " teams spend ", round(avg_share * 100),
-                                   "¢ of every revenue dollar to operate")),
+      title = wrap_title(paste0(lg, " teams spend ", round(avg_share * 100),
+        "¢ of every revenue dollar to operate")),
       subtitle = wrap_subtitle(paste0("Revenue vs. operating costs, one dot per team (n = ", nrow(d), ")")),
       x = "Revenue", y = "Operating costs"
     ) +
@@ -331,12 +331,12 @@ fig_nba_costs <- plot_costs("NBA")
 fig_nfl_costs <- plot_costs("NFL")
 
 # Salaries by career stage: boxplots
-salary_limit <- max(player_salaries$salary)              # same y-axis for both leagues
-pay_measure  <- c(NBA = "salary", NFL = "base salary")   # what each league's number is
+salary_limit <- max(player_salaries$salary)              
+pay_measure  <- c(NBA = "salary", NFL = "cash pay")   
 
 plot_salary <- function(lg) {
-  other <- setdiff(names(league_cols), lg)               # the other league
-  d     <- player_salaries %>% filter(league == lg)
+  other <- setdiff(names(league_cols), lg)             
+  d <- player_salaries %>% filter(league == lg)
   
   medians <- d %>% group_by(career_stage) %>%
     summarise(med = median(salary), .groups = "drop")
@@ -349,25 +349,25 @@ plot_salary <- function(lg) {
   
   ggplot(d, aes(x = career_stage, y = salary)) +
     geom_boxplot(fill = league_steps[[lg]][3], color = neutral_cols[["text"]],
-                 outlier.color = league_cols[[lg]], outlier.alpha = 0.25,
-                 outlier.size = 0.8, width = 0.6) +
+     outlier.color = league_cols[[lg]], outlier.alpha = 0.25,
+     outlier.size = 0.8, width = 0.6) +
     geom_line(data = other_medians, aes(x = career_stage, y = med, group = 1),
-              color = league_cols[[other]], linetype = "dashed", linewidth = 1) +
+      color = league_cols[[other]], linetype = "dashed", linewidth = 1) +
     geom_point(data = other_medians, aes(x = career_stage, y = med),
-               color = league_cols[[other]], size = 2.5) +
+     color = league_cols[[other]], size = 2.5) +
     annotate("text", x = 5.4, y = last(other_medians$med),
-             label = paste0(other, " median\n", pay_measure[[other]]),
-             color = league_cols[[other]], hjust = 0, size = 3.5,
-             fontface = "bold", lineheight = 0.9) +
-    scale_x_discrete(expand = expansion(add = c(0.6, 1.3))) +     # room for the label
+      label = paste0(other, " median\n", pay_measure[[other]]),
+      color = league_cols[[other]], hjust = 0, size = 3.5,
+      fontface = "bold", lineheight = 0.9) +
+    scale_x_discrete(expand = expansion(add = c(0.6, 1.3))) +
     scale_y_continuous(labels = label_dollar(suffix = "M"), limits = c(0, salary_limit)) +
     labs(
       title    = wrap_title(paste0(lg, " median ", pay_measure[[lg]], ": ", rookie,
-                                   " as a rookie, ", veteran, " at 11+ years"), 60),
+        " as a rookie, ", veteran, " at 11+ years"), 60),
       subtitle = wrap_subtitle(paste0("Annual ", pay_measure[[lg]], " by career stage, ",
-                                      salary_range[1], "-", salary_range[2],
-                                      " (n = ", format(nrow(d), big.mark = ","),
-                                      " player-seasons). Dashed line: ", other, " median."), 85),
+        salary_range[1], "-", salary_range[2],
+        " (n = ", format(nrow(d), big.mark = ","),
+        " player-seasons). Dashed line: ", other, " median."), 85),
       x = NULL, y = paste0("Annual ", pay_measure[[lg]])
     ) +
     theme_poster()
@@ -387,11 +387,11 @@ fig_growth <- ggplot(league_growth,
   geom_line(linewidth = 1.2) +
   geom_point(size = 1.8) +
   geom_text(data = endpoint_labels, aes(label = label),
-            hjust = -0.25, size = 5, fontface = "bold", show.legend = FALSE) +
+    hjust = -0.25, size = 5, fontface = "bold", show.legend = FALSE) +
   facet_wrap(~ metric, ncol = 2, scales = "free_y") +
   scale_color_manual(values = league_cols) +
   scale_x_continuous(breaks = seq(growth_range[1], growth_range[2], by = 4),
-                     expand = expansion(mult = c(0.03, 0.15))) +
+    expand = expansion(mult = c(0.03, 0.15))) +
   labs(
     title    = "NBA franchise values grew faster, even though the NFL is bigger",
     subtitle = paste0("Growth index, ", growth_range[1], " = 100"),
@@ -405,8 +405,8 @@ dir.create("figures", showWarnings = FALSE)
 
 save_fig <- function(plot, name, width, height) {
   ggsave(file.path("figures", paste0(name, ".png")), plot,
-         width = width, height = height, units = "in",
-         dpi = 300, bg = "white")
+    width = width, height = height, units = "in",
+    dpi = 300, bg = "white")
 }
 
 # head-to-head
